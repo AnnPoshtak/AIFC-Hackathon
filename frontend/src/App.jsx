@@ -4,22 +4,17 @@ import {
   Route,
   Navigate,
   Outlet,
-  Link,
-  useNavigate,
-  useParams,
 } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
-
+import HomePage from './pages/HomePage';
 
 const ProtectedRoute = () => {
-  const isAuth = Boolean(localStorage.getItem('accessToken'));
-  return isAuth ? <Outlet /> : <Navigate to="/auth" replace />;
-};
-
-const GuestRoute = () => {
-  const isAuth = Boolean(localStorage.getItem('accessToken'));
-  return !isAuth ? <Outlet /> : <Navigate to="/home" replace />;
+  const token = localStorage.getItem('cq_token');
+  if (!token) {
+    return <Navigate to="/auth" replace />;
+  }
+  return <Outlet />;
 };
 
 export function App() {
@@ -27,19 +22,14 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route element={<GuestRoute />}>
-          <Route path="/auth" element={<AuthPage />} />
-        </Route>
-        {/*
-
+        <Route path="/auth" element={<AuthPage />} />
 
         <Route element={<ProtectedRoute />}>
-        <Route path="/home" element={<HomePage />} />
-          <Route path="/trip/:id" element={<TripPage />} />
+          <Route path="/home" element={<HomePage />} />
+          {/*<Route path="/trip/:id" element={<TripPage />} />*/}
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
-*/}
       </Routes>
     </BrowserRouter>
   );

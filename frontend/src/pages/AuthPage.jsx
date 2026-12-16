@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Compass } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, Loader2 } from 'lucide-react';
+import { GoogleLogin } from '@react-oauth/google';
+import { api } from '../api/client';
 
 const HERO_IMAGE_URL = '/auth.png';
 
@@ -27,12 +29,46 @@ const GoogleIcon = () => (
 
 export const AuthPage = () => {
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('cq_token');
+    if (token) {
+      navigate('/home', { replace: true });
+    }
+  }, [navigate]);
+
+  const handleGoogleSuccess = async (response) => {
+    if (!response.credential) {
+      setError('Google не повернув токен доступу');
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const { data } = await api.post('/api/auth/google', {
+        credential: response.credential,
+      });
+
+      localStorage.setItem('cq_token', data.token);
+      localStorage.setItem('cq_user', JSON.stringify(data.user));
+
+      navigate('/home', { replace: true });
+    } catch (err) {
+      const msg =
+        err.response?.data?.detail || 'Не вдалося увійти. Спробуй ще раз.';
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="grid min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary selection:text-white lg:grid-cols-12">
-      {/* Ліва колонка */}
       <div className="flex flex-col justify-between px-6 py-8 sm:px-14 sm:py-10 lg:col-span-6 lg:px-20 xl:px-24">
-        {/* Хедер */}
         <div className="flex items-center justify-between">
           <Link
             to="/"
@@ -53,9 +89,7 @@ export const AuthPage = () => {
           </Link>
         </div>
 
-        {/* Центральний блок */}
         <div className="mx-auto my-auto w-full max-w-sm py-8 lg:py-12">
-          {/* Акуратне фото для мобільних (зникає на lg, де вмикається права колонка) */}
           <div className="relative mb-7 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-xs lg:hidden">
             <img
               src={HERO_IMAGE_URL}
@@ -81,28 +115,47 @@ export const AuthPage = () => {
             </p>
           </div>
 
-          {/* Кнопка: чиста, пропорційна, зручна для натискання */}
-          <div className="mt-8">
+          <div className="relative mt-8">
             <button
               type="button"
+              disabled={isLoading}
               className="group flex h-14 w-full items-center justify-between rounded-2xl border border-border bg-surface px-5 text-base font-semibold text-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md active:translate-y-0 active:scale-[0.99] disabled:opacity-60"
             >
               <span className="flex items-center gap-3">
-                <GoogleIcon />
-                <span>Продовжити з Google</span>
+                {isLoading ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                ) : (
+                  <GoogleIcon />
+                )}
+                <span>
+                  {isLoading ? 'Виконується вхід...' : 'Продовжити з Google'}
+                </span>
               </span>
               <ArrowRight className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-foreground" />
             </button>
+
+            {!isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl opacity-[0.001]">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => setError('Помилка з’єднання з Google')}
+                  width="384"
+                  size="large"
+                />
+              </div>
+            )}
           </div>
+
+          {error && (
+            <p className="mt-3 text-xs font-medium text-red-500">{error}</p>
+          )}
         </div>
 
-        {/* Футер */}
         <div className="text-xs text-muted">
           Продовжуючи, ти погоджуєшся з правилами платформи CityQuest.
         </div>
       </div>
 
-      {/* Права колонка (твій оригінальний дизайн, але з контролем висоти) */}
       <div className="relative hidden p-5 lg:col-span-6 lg:flex lg:items-center">
         <div className="relative h-[calc(100vh-2.5rem)] max-h-[780px] w-full overflow-hidden rounded-[2rem] border border-border/80 bg-surface shadow-sm">
           <img
