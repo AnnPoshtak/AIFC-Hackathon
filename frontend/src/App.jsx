@@ -9,6 +9,7 @@ import {
   useParams,
 } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
+import AuthPage from './pages/AuthPage';
 
 
 const ProtectedRoute = () => {
@@ -26,11 +27,11 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-
-        {/*
-<Route element={<GuestRoute />}>
+        <Route element={<GuestRoute />}>
           <Route path="/auth" element={<AuthPage />} />
         </Route>
+        {/*
+
 
         <Route element={<ProtectedRoute />}>
         <Route path="/home" element={<HomePage />} />
