@@ -1,0 +1,31 @@
+# --- Загальне та секрети ---
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# --- Python / Backend ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+dist-ssr/
+build/
+*.local
+.eslintcache
+
+# --- IDE / Редактори ---
+.vscode/
+.idea/
+*.swp
