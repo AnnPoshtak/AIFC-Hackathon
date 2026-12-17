@@ -8,6 +8,7 @@ import {
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
+import NewQuestPage from './pages/NewQuestPage';
 
 const ProtectedRoute = () => {
   const token = localStorage.getItem('cq_token');
@@ -26,6 +27,7 @@ export function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/home" element={<HomePage />} />
+          <Route path="/new-quest" element={<NewQuestPage />} />
           {/*<Route path="/trip/:id" element={<TripPage />} />*/}
         </Route>
 

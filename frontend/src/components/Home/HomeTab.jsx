@@ -27,7 +27,7 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
 
       <section className="pt-1">
         <Link
-          to="/quest/new"
+          to="/new-quest"
           className="btn-primary w-full rounded-full py-4 text-base shadow-sm active:scale-[0.98]"
         >
           <span>Новий квест</span>
