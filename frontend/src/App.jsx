@@ -10,25 +10,31 @@ import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
 import NewQuestPage from './pages/NewQuestPage';
 
-const ProtectedRoute = () => {
+const PrivateRoute = () => {
   const token = localStorage.getItem('cq_token');
-  if (!token) {
-    return <Navigate to="/auth" replace />;
-  }
-  return <Outlet />;
+  return token ? <Outlet /> : <Navigate to="/auth" replace />;
+};
+
+const GuestRoute = () => {
+  const token = localStorage.getItem('cq_token');
+  return token ? <Navigate to="/home" replace /> : <Outlet />;
 };
 
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
+        {/* Лише для неавторизованих (гостей) */}
+        <Route element={<GuestRoute />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+        </Route>
 
-        <Route element={<ProtectedRoute />}>
+        {/* Лише для авторизованих */}
+        <Route element={<PrivateRoute />}>
           <Route path="/home" element={<HomePage />} />
           <Route path="/new-quest" element={<NewQuestPage />} />
-          {/*<Route path="/trip/:id" element={<TripPage />} />*/}
+          {/* <Route path="/trip/:id" element={<TripPage />} /> */}
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
