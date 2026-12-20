@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Compass, History } from 'lucide-react';
+import { motion } from 'motion/react';
 import { MOCK_HISTORY, TABS } from '../components/Home/constants';
 import { HomeTab } from '../components/Home/HomeTab';
 import { HistoryTab } from '../components/Home/HistoryTab';
@@ -28,26 +29,46 @@ export const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24 text-foreground antialiased selection:bg-primary selection:text-white md:pb-12">
-      <header className="sticky top-0 z-20 bg-background/85 backdrop-blur-md">
+      <motion.header
+        initial={{ y: -18, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="sticky top-0 z-20 bg-background/85 backdrop-blur-md"
+      >
         <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-5">
           <Link
             to="/home"
             className="flex items-center gap-2 text-base font-bold tracking-tight"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-white">
+            <motion.span
+              whileHover={{ rotate: -8, scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-white"
+            >
               <Compass className="h-4 w-4" />
-            </span>
+            </motion.span>
             <span>CityQuest</span>
           </Link>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-1.5 text-xs font-semibold shadow-2xs">
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.18, type: 'spring', stiffness: 300, damping: 20 }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-1.5 text-xs font-semibold shadow-2xs"
+          >
             <Award className="h-3.5 w-3.5 text-secondary" />
             <span>{totalPoints} балів</span>
-          </div>
+          </motion.div>
         </div>
-      </header>
+      </motion.header>
 
-      <main className="mx-auto max-w-lg px-5 pt-4">
+      <motion.main
+        key={activeTab}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto max-w-lg px-5 pt-4"
+      >
         {activeTab === TABS.HOME ? (
           <HomeTab
             totalPoints={totalPoints}
@@ -61,9 +82,12 @@ export const HomePage = () => {
             onToggleQuest={handleToggleQuest}
           />
         )}
-      </main>
+      </motion.main>
 
-      <nav
+      <motion.nav
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.12, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Основна навігація"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-surface/90 pb-safe backdrop-blur-lg"
       >
@@ -72,22 +96,29 @@ export const HomePage = () => {
             const isActive = activeTab === id;
 
             return (
-              <button
+              <motion.button
                 key={id}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveTab(id)}
-                className={`flex flex-col items-center gap-1 text-xs font-semibold transition-colors ${
+                whileTap={{ scale: 0.9 }}
+                className={`relative flex flex-col items-center gap-1 text-xs font-semibold transition-colors ${
                   isActive ? 'text-primary' : 'text-muted'
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="home-active-tab"
+                    className="absolute -top-2 h-1 w-5 rounded-full bg-primary"
+                  />
+                )}
                 <Icon className="h-5 w-5" />
                 <span>{label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
-      </nav>
+      </motion.nav>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { CategoriesSection } from '../components/NewQuest/CategoriesSection';
 import { CompanionSection } from '../components/NewQuest/CompanionSection';
 import { DurationSection } from '../components/NewQuest/DurationSection';
@@ -29,19 +30,35 @@ export const NewQuestPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-32 text-foreground antialiased selection:bg-primary selection:text-white">
-      <NewQuestHeader />
+      <motion.div
+        initial={{ y: -14, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <NewQuestHeader />
+      </motion.div>
 
       <main className="mx-auto max-w-lg px-5 pt-2">
-        <div className="mb-5 px-1">
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-5 px-1"
+        >
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Новий квест
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             Налаштуй параметри своєї прогулянки
           </p>
-        </div>
+        </motion.div>
 
-        <div className="divide-y divide-border rounded-card border border-border bg-surface shadow-2xs">
+        <motion.div
+          initial={{ y: 28, opacity: 0, scale: 0.98 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="divide-y divide-border rounded-card border border-border bg-surface shadow-2xs"
+        >
           <CompanionSection
             companion={companion}
             onChange={handleCompanionChange}
@@ -66,10 +83,16 @@ export const NewQuestPage = () => {
             locationState={locationState}
             onRequestLocation={requestLocation}
           />
-        </div>
+        </motion.div>
       </main>
 
-      <SubmitBar isFormValid={isFormValid} onSubmit={handleSubmit} />
+      <motion.div
+        initial={{ y: 34, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <SubmitBar isFormValid={isFormValid} onSubmit={handleSubmit} />
+      </motion.div>
     </div>
   );
 };
