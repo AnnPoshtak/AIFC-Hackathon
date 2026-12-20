@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Compass, History } from 'lucide-react';
+import { Award, Compass, History, MapPin, Navigation } from 'lucide-react';
 import { motion } from 'motion/react';
 import { MOCK_HISTORY, TABS } from '../components/Home/constants';
 import { HomeTab } from '../components/Home/HomeTab';
@@ -14,6 +14,13 @@ const NAV_ITEMS = [
 export const HomePage = () => {
   const [activeTab, setActiveTab] = useState(TABS.HOME);
   const [expandedQuestId, setExpandedQuestId] = useState(null);
+  const [activeTour] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cq_active_tour'));
+    } catch {
+      return null;
+    }
+  });
 
   const totalPoints = 450;
   const history = MOCK_HISTORY;
@@ -70,11 +77,36 @@ export const HomePage = () => {
         className="mx-auto max-w-lg px-5 pt-4"
       >
         {activeTab === TABS.HOME ? (
-          <HomeTab
-            totalPoints={totalPoints}
-            history={history}
-            onOpenQuest={handleOpenQuestInHistory}
-          />
+          <>
+            <HomeTab
+              totalPoints={totalPoints}
+              history={history}
+              onOpenQuest={handleOpenQuestInHistory}
+            />
+            {activeTour && (
+              <motion.section
+                initial={{ y: 12, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="mb-5 rounded-3xl border border-primary/15 bg-primary-soft p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
+                    <Navigation className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-primary">Активний маршрут</p>
+                    <p className="mt-1 truncate text-sm font-bold text-foreground">
+                      {activeTour.stops?.[0]?.title || 'Міська прогулянка'}
+                    </p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted">
+                      <MapPin className="h-3 w-3" />
+                      {activeTour.stops?.length || 0} локацій · ~{activeTour.totalDurationMinutes} хв
+                    </p>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+          </>
         ) : (
           <HistoryTab
             history={history}

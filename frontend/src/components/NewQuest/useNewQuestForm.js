@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const INITIAL_CATEGORIES = ['parks', 'nature', 'museums', 'history'];
+const INITIAL_CATEGORIES = ['Природа', 'Історія', 'Культура', 'Відпочинок з дітьми'];
 
 export const useNewQuestForm = () => {
   const [companion, setCompanion] = useState('family');
@@ -60,6 +60,7 @@ export const useNewQuestForm = () => {
   const hasOtherSelected = categories.includes('other');
   const isFormValid =
     categories.length > 0 &&
+    ['ready', 'error'].includes(locationState) &&
     (!hasOtherSelected || customCategory.trim().length > 0);
 
   return {

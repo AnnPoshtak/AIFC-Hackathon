@@ -37,3 +37,17 @@ class Location(Base):
     price_note = Column(String, nullable=True)
     stay_duration_minutes = Column(Integer, nullable=False, default=30)
     categories = Column(JSON, nullable=False, default=list)
+
+class Tour(Base):
+    __tablename__ = "tours"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # nullable=True на випадок, якщо юзер ще не залогінений
+    status = Column(String, nullable=False, default="active")  # 'active' | 'completed' | 'abandoned'
+    current_stop_index = Column(Integer, nullable=False, default=0)
+    total_duration_minutes = Column(Integer, nullable=False, default=0)
+    total_distance_meters = Column(Integer, nullable=False, default=0)
+    earned_points = Column(Integer, nullable=False, default=0)
+    stops = Column(JSON, nullable=False, default=list)
+    completed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)

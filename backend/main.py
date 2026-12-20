@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import auth
+import tours
 from database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -15,6 +16,8 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(tours.router)
+
 
 @app.get("/health")
 def health():
