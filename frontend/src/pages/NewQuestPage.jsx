@@ -95,8 +95,7 @@ export const NewQuestPage = () => {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mb-5 px-1">
-              <span className="badge-green">Маршрут готовий</span>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground">
+              <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
                 Прогулянка {Math.max(generatedTour.stops.length, 1)} локацій
               </h1>
               <p className="mt-1.5 text-sm text-muted">
