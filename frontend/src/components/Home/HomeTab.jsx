@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Award } from 'lucide-react';
 import { GREETINGS } from './constants';
-import { getCompletedTasksCount, getRankProgress } from '../../utils/home';
+import { getRankProgress } from '../../utils/home';
 
 export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
   const [greeting] = useState(
@@ -11,7 +11,6 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
 
   const { level, currentRank, nextRank, progressPercent } =
     getRankProgress(totalPoints);
-  const totalTasksCompleted = getCompletedTasksCount(history);
   const lastQuest = history[0] ?? null;
 
   return (
@@ -47,9 +46,9 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
         </div>
 
         <div className="rounded-3xl bg-surface p-4 shadow-2xs">
-          <p className="text-xs text-muted">Виконано завдань</p>
+          <p className="text-xs text-muted">Кількість балів</p>
           <p className="mt-1 text-2xl font-extrabold text-foreground">
-            {totalTasksCompleted}
+            {totalPoints}
           </p>
         </div>
       </section>

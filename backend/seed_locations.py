@@ -1,6 +1,9 @@
 import csv
 import io
 import re
+import json
+import time
+import urllib.parse
 import urllib.request
 
 from database import Base, SessionLocal, engine
@@ -13,11 +16,8 @@ CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?forma
 
 def _find_coords_in_text(text: str) -> tuple[float | None, float | None]:
     for pattern in (
-        r"@(-?\d+\.\d+),(-?\d+\.\d+)",
-        r"[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)",
         r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)",
-        r"center=(-?\d+\.\d+)%2C(-?\d+\.\d+)",
-        r"center=(-?\d+\.\d+),(-?\d+\.\d+)",
+        r"[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)",
     ):
         match = re.search(pattern, text)
         if match:
@@ -134,6 +134,11 @@ def sync_locations():
             lat, lng = extract_coords(maps_url or "")
 
             if lat is None or lng is None:
+                lat, lng = geocode_address(title, clean_text(row.get("Адреса")))
+                if lat is not None:
+                    time.sleep(1.1)
+
+            if lat is None or lng is None:
                 print(f"[SKIP] Не вдалося витягнути координати для: {title}")
                 skipped += 1
                 continue
@@ -166,6 +171,34 @@ def sync_locations():
         print(f"Готово! Додано: {added}, оновлено: {updated}, пропущено: {skipped}")
     finally:
         db.close()
+
+
+def geocode_address(title: str, address: str | None) -> tuple[float | None, float | None]:
+    """Резерв для коротких Google-посилань, що не містять координат точки."""
+    query_parts = [title]
+    if address:
+        query_parts.append(address)
+    query_parts.append("Кропивницький, Україна")
+    query = ", ".join(query_parts)
+
+    try:
+        url = (
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1"
+            "&addressdetails=1&accept-language=uk&q="
+            + urllib.parse.quote(query)
+        )
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "CityQuest/1.0 (annposhtak@gmail.com)"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        if data:
+            return float(data[0]["lat"]), float(data[0]["lon"])
+    except Exception as e:
+        print(f"  [DEBUG] Геокодування не вдалося для {title}: {e}")
+
+    return None, None
 
 
 if __name__ == "__main__":

@@ -43,7 +43,7 @@ export const QuestHistoryCard = ({ quest, isExpanded, onToggle }) => {
           <p className="text-sm font-extrabold text-primary">
             +{quest.aiScore}
           </p>
-          <p className="text-[10px] font-medium text-primary/80">балів AI</p>
+          <p className="text-[10px] font-medium text-primary/80">балів</p>
         </div>
       </button>
 

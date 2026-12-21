@@ -57,6 +57,7 @@ export const NewQuestPage = () => {
 
       const tourWithStart = {
         ...data,
+        coordVersion: 2,
         startLocation: form.coords || data.startLocation,
       };
 
@@ -75,14 +76,15 @@ export const NewQuestPage = () => {
   };
 
   const handleStart = () => {
-    localStorage.setItem('cq_route_started', 'true');
+    localStorage.setItem('cq_route_active', 'true');
+    localStorage.setItem('cq_route_started', 'false');
     localStorage.setItem('cq_route_progress', JSON.stringify({
       currentIndex: 0,
       phase: 'navigate',
       completedIds: [],
       skippedIds: [],
     }));
-    navigate('/home');
+    navigate('/quest');
   };
 
   const distanceKm = generatedTour

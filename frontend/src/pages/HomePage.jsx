@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  Award,
   Check,
   Compass,
   ExternalLink,
@@ -12,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { MOCK_HISTORY, TABS } from '../components/Home/constants';
+import { TABS } from '../components/Home/constants';
 import { HomeTab } from '../components/Home/HomeTab';
 import { HistoryTab } from '../components/Home/HistoryTab';
 
@@ -22,11 +21,13 @@ const NAV_ITEMS = [
 ];
 
 export const HomePage = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(TABS.HOME);
   const [expandedQuestId, setExpandedQuestId] = useState(null);
   const [activeTour] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('cq_active_tour'));
+      const tour = JSON.parse(localStorage.getItem('cq_active_tour'));
+      return tour?.coordVersion === 2 ? tour : null;
     } catch {
       return null;
     }
@@ -46,9 +47,17 @@ export const HomePage = () => {
       return { currentIndex: 0, phase: 'navigate', completedIds: [], skippedIds: [] };
     }
   });
-
-  const totalPoints = 450;
-  const history = MOCK_HISTORY;
+  const [totalPoints] = useState(() => {
+    const stored = Number(localStorage.getItem('cq_points'));
+    return Number.isFinite(stored) ? stored : 0;
+  });
+  const [history] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cq_completed_routes')) || [];
+    } catch {
+      return [];
+    }
+  });
 
   const handleOpenQuestInHistory = (questId) => {
     setExpandedQuestId(questId);
@@ -99,13 +108,20 @@ export const HomePage = () => {
   };
 
   const handleContinueRoute = () => {
-    localStorage.setItem('cq_route_started', 'true');
-    setRouteStarted(true);
+    localStorage.setItem('cq_route_active', 'true');
+    navigate('/quest');
   };
 
   const handleExitRoute = () => {
     localStorage.removeItem('cq_route_started');
     setRouteStarted(false);
+  };
+
+  const handleCancelRoute = () => {
+    localStorage.removeItem('cq_route_active');
+    localStorage.removeItem('cq_route_started');
+    localStorage.removeItem('cq_route_progress');
+    window.location.reload();
   };
 
   const stops = activeTour?.stops || [];
@@ -146,16 +162,6 @@ export const HomePage = () => {
             </motion.span>
             <span>CityQuest</span>
           </Link>
-
-          <motion.div
-            initial={{ scale: 0.85, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.18, type: 'spring', stiffness: 300, damping: 20 }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-1.5 text-xs font-semibold shadow-2xs"
-          >
-            <Award className="h-3.5 w-3.5 text-secondary" />
-            <span>{totalPoints} балів</span>
-          </motion.div>
         </div>
       </motion.header>
 
@@ -323,35 +329,50 @@ export const HomePage = () => {
             </section>
           ) : (
             <>
+              {activeTour && routeProgress.phase !== 'finished' && localStorage.getItem('cq_route_active') === 'true' && (
+                <motion.section
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  className="mb-5 rounded-3xl border border-primary/15 bg-primary-soft/60 p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
+                      <Navigation className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-primary">Незавершена подорож</p>
+                      <p className="mt-0.5 text-sm font-bold text-foreground">
+                        Точка {Math.min(routeProgress.currentIndex + 1, stops.length)} з {stops.length}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    <motion.button
+                      type="button"
+                      onClick={handleCancelRoute}
+                      whileTap={{ scale: 0.97 }}
+                      className="btn-outline w-full px-3 py-3 text-xs"
+                    >
+                      Скасувати
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      onClick={handleContinueRoute}
+                      whileTap={{ scale: 0.97 }}
+                      className="btn-primary w-full px-3 py-3 text-xs"
+                    >
+                      Продовжити
+                    </motion.button>
+                  </div>
+                </motion.section>
+              )}
+
               <HomeTab
                 totalPoints={totalPoints}
                 history={history}
                 onOpenQuest={handleOpenQuestInHistory}
               />
-              {activeTour && (
-                <motion.button
-                  type="button"
-                  onClick={handleContinueRoute}
-                  initial={{ y: 12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  whileTap={{ scale: 0.985 }}
-                  className="mb-5 flex w-full items-start gap-3 rounded-3xl border border-primary/15 bg-primary-soft p-4 text-left"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
-                    <Navigation className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-primary">Активний маршрут</p>
-                    <p className="mt-1 truncate text-sm font-bold text-foreground">
-                      {stops[Math.min(routeProgress.currentIndex, stops.length - 1)]?.title || 'Міська прогулянка'}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-                      <MapPin className="h-3 w-3" />
-                      Точка {Math.min(routeProgress.currentIndex + 1, stops.length)} з {stops.length}
-                    </p>
-                  </div>
-                </motion.button>
-              )}
             </>
           )
         ) : (
