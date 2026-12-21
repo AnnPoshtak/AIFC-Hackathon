@@ -11,6 +11,7 @@ import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
 import NewQuestPage from './pages/NewQuestPage';
+import ActiveRoutePage from './pages/ActiveRoutePage';
 
 const ProtectedRoute = () => {
   const token = localStorage.getItem('cq_token');
@@ -40,6 +41,7 @@ const AnimatedRoutes = () => {
           <Route element={<ProtectedRoute />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/new-quest" element={<NewQuestPage />} />
+            <Route path="/quest" element={<ActiveRoutePage />} />
             {/*<Route path="/trip/:id" element={<TripPage />} />*/}
           </Route>
 
