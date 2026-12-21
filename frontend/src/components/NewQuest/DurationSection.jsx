@@ -1,15 +1,12 @@
 import { TIME_PRESETS } from './constants';
 
-export const DurationSection = ({ minutes, stopsCount, onChange }) => (
+export const DurationSection = ({ minutes, onChange }) => (
   <section className="p-5 sm:p-6">
     <div className="flex items-start justify-between gap-3">
       <div>
         <h2 className="text-base font-bold text-foreground">
           Скільки є часу?
         </h2>
-        <p className="mt-0.5 text-xs text-muted">
-          Орієнтовно {stopsCount} локацій на маршруті
-        </p>
       </div>
 
       <span className="badge shrink-0">{minutes} хв</span>

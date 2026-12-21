@@ -33,7 +33,6 @@ export const NewQuestPage = () => {
     setAllowSpending,
     setCustomCategory,
     setMinutes,
-    stopsCount,
   } = useNewQuestForm();
 
   const generateTour = async (excludeCurrent = false) => {
@@ -122,8 +121,8 @@ export const NewQuestPage = () => {
                 <div className="flex items-center gap-2.5 px-5 py-4">
                   <Clock3 className="h-4 w-4 text-primary" />
                   <div>
-                    <p className="text-[11px] text-muted">Усього</p>
-                    <p className="text-sm font-bold">~{generatedTour.totalDurationMinutes} хв</p>
+                    <p className="text-[11px] text-muted">Тривалість прогулянки </p>
+                    <p className="text-sm font-bold">~{Math.round(generatedTour.totalDurationMinutes / 60)} год</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5 border-l border-border px-5 py-4">
@@ -251,7 +250,7 @@ export const NewQuestPage = () => {
                 onToggle={handleCategoryToggle}
                 onCustomCategoryChange={setCustomCategory}
               />
-              <DurationSection minutes={minutes} stopsCount={stopsCount} onChange={setMinutes} />
+              <DurationSection minutes={minutes} onChange={setMinutes} />
               <SpendingSection allowSpending={allowSpending} onChange={setAllowSpending} />
               <LocationSection locationState={locationState} onRequestLocation={requestLocation} />
             </motion.div>

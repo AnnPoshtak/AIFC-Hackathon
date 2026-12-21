@@ -4,7 +4,6 @@ import {
   Clock,
   MapPin,
   Route,
-  Users,
 } from 'lucide-react';
 
 export const QuestHistoryCard = ({ quest, isExpanded, onToggle }) => {
@@ -50,10 +49,6 @@ export const QuestHistoryCard = ({ quest, isExpanded, onToggle }) => {
       {isExpanded && (
         <div className="border-t border-border/60 bg-background/40 px-4 pb-4 pt-3">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1">
-              <Users className="h-3 w-3 text-primary" />
-              {quest.company}
-            </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1">
               <Clock className="h-3 w-3 text-secondary" />
               {quest.duration}

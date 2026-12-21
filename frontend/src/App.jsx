@@ -9,7 +9,7 @@ import {
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
-import HomePage from './pages/HomePage';
+import HomePageRefactored from './pages/HomePageRefactored';
 import NewQuestPage from './pages/NewQuestPage';
 import ActiveRoutePage from './pages/ActiveRoutePage';
 
@@ -39,7 +39,7 @@ const AnimatedRoutes = () => {
           <Route path="/auth" element={<AuthPage />} />
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/home" element={<HomePage />} />
+            <Route path="/home" element={<HomePageRefactored />} />
             <Route path="/new-quest" element={<NewQuestPage />} />
             <Route path="/quest" element={<ActiveRoutePage />} />
             {/*<Route path="/trip/:id" element={<TripPage />} />*/}
