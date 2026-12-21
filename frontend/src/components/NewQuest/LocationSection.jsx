@@ -1,10 +1,10 @@
 import { Loader2, Navigation } from 'lucide-react';
 
 const LOCATION_COPY = {
-  idle: 'Дозволь визначити геопозицію, щоб почати прямо з твого місця',
-  loading: 'Дозволь визначити геопозицію, щоб почати прямо з твого місця',
-  ready: 'Поточну геопозицію визначено — стартуємо звідси',
-  error: 'Немає доступу до GPS. Почнемо з центру міста',
+  idle: 'Поділися геопозицією — маршрут почнеться біля тебе',
+  loading: 'З’ясовуємо, звідки зручно розпочати прогулянку...',
+  ready: 'Місцезнаходження визначено — перша точка від тебе',
+  error: 'Не вдалося отримати твоє місцезнаходження. Ми спокійно почнемо маршрут із центральної точки міста.',
 };
 
 const LOCATION_BUTTON_COPY = {
@@ -29,6 +29,11 @@ export const LocationSection = ({ locationState, onRequestLocation }) => {
         </div>
 
         {isReady && <span className="badge-green shrink-0">Готово</span>}
+        {locationState === 'error' && (
+          <span className="shrink-0 rounded-full bg-warning-soft px-3 py-1 text-[11px] font-bold text-warning">
+            Центр міста
+          </span>
+        )}
       </div>
 
       <button

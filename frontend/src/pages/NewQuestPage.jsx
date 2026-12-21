@@ -55,8 +55,13 @@ export const NewQuestPage = () => {
         seed: Date.now() + Math.floor(Math.random() * 100000),
       });
 
-      setGeneratedTour(data);
-      localStorage.setItem('cq_active_tour', JSON.stringify(data));
+      const tourWithStart = {
+        ...data,
+        startLocation: form.coords || data.startLocation,
+      };
+
+      setGeneratedTour(tourWithStart);
+      localStorage.setItem('cq_active_tour', JSON.stringify(tourWithStart));
     } catch (error) {
       const detail = error.response?.data?.detail;
       setGenerationError(
@@ -70,6 +75,13 @@ export const NewQuestPage = () => {
   };
 
   const handleStart = () => {
+    localStorage.setItem('cq_route_started', 'true');
+    localStorage.setItem('cq_route_progress', JSON.stringify({
+      currentIndex: 0,
+      phase: 'navigate',
+      completedIds: [],
+      skippedIds: [],
+    }));
     navigate('/home');
   };
 

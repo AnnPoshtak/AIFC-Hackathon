@@ -62,6 +62,11 @@ def generate_tour(payload: GenerateTourRequest, db: Session = Depends(get_db)):
     return {
         "tourId": tour.id,
         "fromUserLocation": payload.userLocation is not None,
+        "startLocation": (
+            {"lat": payload.userLocation.lat, "lng": payload.userLocation.lng}
+            if payload.userLocation
+            else {"lat": 48.5079, "lng": 32.2623}
+        ),
         "totalDurationMinutes": tour.total_duration_minutes,
         "totalDistanceMeters": tour.total_distance_meters,
         "stops": tour.stops,

@@ -6,7 +6,7 @@ from models import Location
 
 WALK_SPEED_KMH = 4.0
 DETOUR_FACTOR = 1.35
-DEFAULT_UNLIMITED_STAY_MINUTES = 25  # скільки закладаємо на локацію, де в БД стоїть 0 ("скільки завгодно")
+DEFAULT_UNLIMITED_STAY_MINUTES = 15  # коротка міська пауза на локації без точного часу відвідування
 
 
 def haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -114,8 +114,25 @@ def build_tour_stops(
         if not candidates:
             break
 
-        candidate_count = min(4, len(candidates))
-        chosen = rng.choice(candidates[:candidate_count])
+        # У міксі переважають короткі локації: памʼятники, деталі фасадів,
+        # сквери та пішохідні точки. Великі музеї й виставки додаються рідше,
+        # щоб маршрут відчувався різноманітним, а не проходив лише крізь 1–2 точки.
+        small = [item for item in candidates if item[3] <= 20]
+        medium = [item for item in candidates if 20 < item[3] <= 45]
+        large = [item for item in candidates if item[3] > 45]
+
+        roll = rng.random()
+        if roll < 0.70 and small:
+            preferred = small
+        elif roll < 0.92 and medium:
+            preferred = medium
+        elif large:
+            preferred = large
+        else:
+            preferred = candidates
+
+        candidate_count = min(5, len(preferred))
+        chosen = rng.choice(preferred[:candidate_count])
 
         loc, dist_m, walk_min, stay_min = chosen
         pool.remove(loc)
