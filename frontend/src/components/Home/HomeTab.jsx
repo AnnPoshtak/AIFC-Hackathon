@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Award } from 'lucide-react';
+import { ArrowUpRight, Award, ChevronRight } from 'lucide-react';
 import { GREETINGS } from './constants';
 import { getRankProgress } from '../../utils/home';
+import { RankModal } from './RankModal';
 
 export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
   const [greeting] = useState(
     () => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]
   );
+  const [isRankModalOpen, setIsRankModalOpen] = useState(false);
 
-  const { level, currentRank, nextRank, progressPercent } =
-    getRankProgress(totalPoints);
+  const rankInfo = getRankProgress(totalPoints);
+  const { level, currentRank, nextRank, progressPercent } = rankInfo;
   const lastQuest = history[0] ?? null;
 
   return (
@@ -53,7 +55,13 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
         </div>
       </section>
 
-      <section className="rounded-3xl bg-surface p-5 shadow-2xs" aria-label="Прогрес рангу">
+      {/* Клікабельна картка прогресу рангу */}
+      <button
+        type="button"
+        onClick={() => setIsRankModalOpen(true)}
+        className="w-full rounded-3xl bg-surface p-5 text-left shadow-2xs transition-transform active:scale-[0.98]"
+        aria-label="Відкрити історію звань та поділитися"
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary-soft text-secondary">
@@ -67,9 +75,12 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
             </div>
           </div>
 
-          <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-            Рівень {level}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
+              Рівень {level}
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </div>
         </div>
 
         <div className="mt-5">
@@ -97,7 +108,7 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
             />
           </div>
         </div>
-      </section>
+      </button>
 
       {lastQuest && (
         <section>
@@ -133,6 +144,15 @@ export const HomeTab = ({ totalPoints, history, onOpenQuest }) => {
           </button>
         </section>
       )}
+
+      {/* Модальне вікно зі званнями та карткою */}
+      <RankModal
+        isOpen={isRankModalOpen}
+        onClose={() => setIsRankModalOpen(false)}
+        totalPoints={totalPoints}
+        questsCount={history.length}
+        rankInfo={rankInfo}
+      />
     </div>
   );
 };
