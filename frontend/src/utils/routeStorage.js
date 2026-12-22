@@ -26,6 +26,7 @@ export function getRouteProgress() {
     phase: 'navigate',
     completedIds: [],
     skippedIds: [],
+    tasksByStop: {},
   });
 }
 
