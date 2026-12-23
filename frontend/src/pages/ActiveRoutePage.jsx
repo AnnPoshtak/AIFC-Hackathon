@@ -17,25 +17,40 @@ export function ActiveRoutePage() {
     galleryInputRef,
     goHome,
     handleArrived,
+    handleCancel,
     handleFinishStop,
     handlePause,
     handlePhotoChange,
+    handleRemovePhoto,
+    handleTextAnswerBlur,
     isTaskAnswered,
+    isLoading,
+    isSaving,
+    error,
     mapUrl,
     photoPreview,
     routeProgress,
-    setPhotoPreview,
     setTextAnswer,
     stops,
     textAnswer,
+    aiResult
   } = useActiveRoute();
 
-  if (!activeTour || !stops.length) return <EmptyRouteState />;
+  if (isLoading) {
+    return <div className="min-h-[100dvh] bg-background px-5 py-16 text-center text-sm text-muted">Завантажую маршрут…</div>;
+  }
+  if (!activeTour || !stops.length) return <EmptyRouteState error={error} />;
 
   return (
     <div className="min-h-[100dvh] bg-background pb-8 text-foreground antialiased">
       <ActiveRouteHeader onExit={handlePause} />
       <main className="mx-auto max-w-lg px-5 pt-5">
+        {error && (
+          <div role="alert" className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">
+            {error}
+            <button type="button" className="ml-2 underline" onClick={handleCancel}>Скасувати маршрут</button>
+          </div>
+        )}
         <AnimatePresence mode="wait">
           {routeProgress.phase === 'finished' ? (
             <motion.div
@@ -79,9 +94,12 @@ export function ActiveRoutePage() {
                   photoPreview={photoPreview}
                   textAnswer={textAnswer}
                   isAnswered={isTaskAnswered}
+                  aiResult={aiResult}
+                  isSaving={isSaving}
                   onPhotoChange={handlePhotoChange}
-                  onRemovePhoto={() => setPhotoPreview(null)}
+                  onRemovePhoto={handleRemovePhoto}
                   onTextAnswerChange={setTextAnswer}
+                  onTextAnswerBlur={handleTextAnswerBlur}
                   onFinish={handleFinishStop}
                 />
               )}

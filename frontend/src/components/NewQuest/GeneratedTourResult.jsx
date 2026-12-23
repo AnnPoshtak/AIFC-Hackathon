@@ -111,11 +111,12 @@ export function GeneratedTourResult({ tour, distanceKm, isGenerating, onRegenera
         <motion.button
           type="button"
           onClick={onStart}
+          disabled={isGenerating}
           whileTap={{ scale: 0.97 }}
-          className="btn-primary w-full py-3.5"
+          className="btn-primary w-full py-3.5 disabled:pointer-events-none disabled:opacity-50"
         >
           <Play className="h-4 w-4 fill-current" />
-          <span>Почати</span>
+          <span>{isGenerating ? 'Зберігаємо…' : 'Почати'}</span>
         </motion.button>
       </div>
     </motion.section>

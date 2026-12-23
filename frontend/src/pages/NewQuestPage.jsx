@@ -17,6 +17,7 @@ export const NewQuestPage = () => {
   const [generatedTour, setGeneratedTour] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState('');
+
   const {
     allowSpending,
     categories,
@@ -36,7 +37,7 @@ export const NewQuestPage = () => {
   } = useNewQuestForm();
 
   const generateTour = async (excludeCurrent = false) => {
-    if (!isFormValid || isGenerating) return;
+    if ((!excludeCurrent && !isFormValid) || isGenerating) return;
 
     setIsGenerating(true);
     setGenerationError('');
@@ -56,11 +57,10 @@ export const NewQuestPage = () => {
 
       const tourWithStart = {
         ...data,
-        coordVersion: 2,
+        fromUserLocation: Boolean(form.coords),
         startLocation: form.coords || data.startLocation,
       };
       setGeneratedTour(tourWithStart);
-      localStorage.setItem('cq_active_tour', JSON.stringify(tourWithStart));
     } catch (error) {
       const detail = error.response?.data?.detail;
       setGenerationError(
@@ -73,16 +73,18 @@ export const NewQuestPage = () => {
     }
   };
 
-  const handleStart = () => {
-    localStorage.setItem('cq_route_active', 'true');
-    localStorage.setItem('cq_route_started', 'false');
-    localStorage.setItem('cq_route_progress', JSON.stringify({
-      currentIndex: 0,
-      phase: 'navigate',
-      completedIds: [],
-      skippedIds: [],
-    }));
-    navigate('/quest');
+  const handleStart = async () => {
+    if (!generatedTour?.tourId) return;
+    setIsGenerating(true);
+    setGenerationError('');
+    try {
+      await api.post(`/api/tours/${generatedTour.tourId}/start`);
+      navigate('/quest');
+    } catch (error) {
+      setGenerationError(error.response?.data?.detail || 'Не вдалося почати маршрут. Спробуй ще раз.');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const distanceKm = generatedTour
@@ -142,17 +144,16 @@ export const NewQuestPage = () => {
               <SpendingSection allowSpending={allowSpending} onChange={setAllowSpending} />
               <LocationSection locationState={locationState} onRequestLocation={requestLocation} />
             </motion.div>
-
-            {generationError && (
-              <motion.p
-                initial={{ y: 8, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="mt-3 rounded-2xl bg-warning-soft px-4 py-3 text-xs font-semibold leading-relaxed text-warning"
-              >
-                {generationError}
-              </motion.p>
-            )}
           </>
+        )}
+        {generationError && (
+          <motion.p
+            initial={{ y: 8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="mt-3 rounded-2xl bg-warning-soft px-4 py-3 text-xs font-semibold leading-relaxed text-warning"
+          >
+            {generationError}
+          </motion.p>
         )}
       </main>
 

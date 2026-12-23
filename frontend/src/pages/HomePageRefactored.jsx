@@ -1,39 +1,59 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { motion } from 'motion/react';
+import { api } from '../api/client';
 import { ActiveRouteNotice } from '../components/Home/ActiveRouteNotice';
 import { HistoryTab } from '../components/Home/HistoryTab';
 import { HomeBottomNavigation } from '../components/Home/HomeBottomNavigation';
 import { HomeTab } from '../components/Home/HomeTab';
 import { TABS } from '../components/Home/constants';
-import {
-  cancelRoute,
-  getActiveTour,
-  getCompletedRoutes,
-  getPoints,
-  getRouteProgress,
-  isRouteActive,
-} from '../utils/routeStorage';
 
 export function HomePageRefactored() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(TABS.HOME);
   const [expandedQuestId, setExpandedQuestId] = useState(null);
-  const [activeTour] = useState(getActiveTour);
-  const [routeProgress] = useState(getRouteProgress);
-  const [totalPoints] = useState(getPoints);
-  const [history] = useState(getCompletedRoutes);
+  const [activeTour, setActiveTour] = useState(null);
+  const [totalPoints, setTotalPoints] = useState(0);
+  const [history, setHistory] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [pageError, setPageError] = useState('');
 
-  const routeIsVisible = Boolean(activeTour)
-    && isRouteActive()
-    && routeProgress.phase !== 'finished';
-  const routeIndex = Math.min(routeProgress.currentIndex, (activeTour?.stops?.length || 1) - 1);
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([
+        api.get('/api/auth/me'),
+        api.get('/api/tours/active'),
+        api.get('/api/tours/history'),
+      ])
+      .then(([userResponse, activeResponse, historyResponse]) => {
+        if (!isMounted) return;
+        setTotalPoints(userResponse.data.points || 0);
+        setActiveTour(activeResponse.data.tour);
+        setHistory(historyResponse.data.history || []);
+      })
+      .catch((error) => {
+        if (isMounted) setPageError(error.response?.data?.detail || 'Не вдалося завантажити дані профілю.');
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, []);
+
+  const routeProgress = activeTour?.progress || {};
+  const routeIsVisible = Boolean(activeTour) && activeTour.status === 'active';
+  const routeIndex = Math.min(routeProgress.currentIndex || 0, (activeTour?.stops?.length || 1) - 1);
   const routeStop = activeTour?.stops?.[routeIndex];
 
-  const stopRoute = () => {
-    cancelRoute();
-    window.location.reload();
+  const stopRoute = async () => {
+    if (!activeTour?.tourId) return;
+    try {
+      await api.post(`/api/tours/${activeTour.tourId}/cancel`);
+      setActiveTour(null);
+    } catch (error) {
+      setPageError(error.response?.data?.detail || 'Не вдалося скасувати маршрут.');
+    }
   };
 
   return (
@@ -56,7 +76,14 @@ export function HomePageRefactored() {
         transition={{ duration: 0.3 }}
         className="mx-auto max-w-lg px-5 pt-4"
       >
-        {activeTab === TABS.HOME ? (
+        {pageError && (
+          <p role="alert" className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">
+            {pageError}
+          </p>
+        )}
+        {isLoading ? (
+          <div className="rounded-3xl bg-surface p-8 text-center text-sm text-muted">Завантажую дані…</div>
+        ) : activeTab === TABS.HOME ? (
           <>
             {routeIsVisible && (
               <ActiveRouteNotice

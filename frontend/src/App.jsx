@@ -13,10 +13,20 @@ import HomePageRefactored from './pages/HomePageRefactored';
 import NewQuestPage from './pages/NewQuestPage';
 import ActiveRoutePage from './pages/ActiveRoutePage';
 
+const hasToken = () => Boolean(localStorage.getItem('cq_token'));
+
+// Тільки для авторизованих (інакше — на /auth)
 const ProtectedRoute = () => {
-  const token = localStorage.getItem('cq_token');
-  if (!token) {
+  if (!hasToken()) {
     return <Navigate to="/auth" replace />;
+  }
+  return <Outlet />;
+};
+
+// Тільки для гостей: залогіненого одразу кидає на /home
+const PublicOnlyRoute = () => {
+  if (hasToken()) {
+    return <Navigate to="/home" replace />;
   }
   return <Outlet />;
 };
@@ -35,9 +45,13 @@ const AnimatedRoutes = () => {
         className="min-h-[100dvh]"
       >
         <Routes location={location}>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          {/* Публічні сторінки — недоступні залогіненим */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+          </Route>
 
+          {/* Приватні сторінки — недоступні без токена */}
           <Route element={<ProtectedRoute />}>
             <Route path="/home" element={<HomePageRefactored />} />
             <Route path="/new-quest" element={<NewQuestPage />} />
@@ -45,7 +59,11 @@ const AnimatedRoutes = () => {
             {/*<Route path="/trip/:id" element={<TripPage />} />*/}
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Усі інші шляхи */}
+          <Route
+            path="*"
+            element={<Navigate to={hasToken() ? '/home' : '/'} replace />}
+          />
         </Routes>
       </motion.main>
     </AnimatePresence>
