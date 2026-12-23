@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -42,12 +42,27 @@ class Tour(Base):
     __tablename__ = "tours"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # nullable=True на випадок, якщо юзер ще не залогінений
-    status = Column(String, nullable=False, default="active")  # 'active' | 'completed' | 'abandoned'
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # legacy column from the initial schema
+    owner_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)
+    status = Column(String, nullable=False, default="draft")  # 'draft' | 'active' | 'completed' | 'abandoned'
     current_stop_index = Column(Integer, nullable=False, default=0)
     total_duration_minutes = Column(Integer, nullable=False, default=0)
     total_distance_meters = Column(Integer, nullable=False, default=0)
     earned_points = Column(Integer, nullable=False, default=0)
     stops = Column(JSON, nullable=False, default=list)
+    progress = Column(JSON, nullable=False, default=dict)
     completed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class TourPhoto(Base):
+    __tablename__ = "tour_photos"
+    __table_args__ = (UniqueConstraint("tour_id", "location_id", name="uq_tour_photo_location"),)
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    tour_id = Column(Integer, ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    owner_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    location_id = Column(Integer, nullable=False)
+    mime_type = Column(String, nullable=False)
+    data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
