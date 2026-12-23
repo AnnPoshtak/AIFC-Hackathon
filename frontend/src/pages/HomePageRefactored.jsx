@@ -114,7 +114,7 @@ export function HomePageRefactored() {
         )}
       </motion.main>
 
-      <HomeBottomNavigation activeTab={activeTab} onChange={setActiveTab} />
+      <HomeBottomNavigation activeTab={activeTab} onChange={setActiveTab} className="sticky bottom-0 z-20"/>
     </div>
   );
 }

@@ -33,13 +33,23 @@ export function ActiveRoutePage() {
     setTextAnswer,
     stops,
     textAnswer,
-    aiResult
+    aiResult,
   } = useActiveRoute();
 
   if (isLoading) {
-    return <div className="min-h-[100dvh] bg-background px-5 py-16 text-center text-sm text-muted">Завантажую маршрут…</div>;
+    return (
+      <div className="min-h-[100dvh] bg-background px-5 py-16 text-center text-sm text-muted">
+        Завантажую маршрут…
+      </div>
+    );
   }
   if (!activeTour || !stops.length) return <EmptyRouteState error={error} />;
+
+  const totalPoints = Object.values(routeProgress.evaluationsByStop || {}).reduce(
+    (sum, item) => sum + (Number(item?.earnedPoints) || 0),
+    0
+  );
+  const maxPoints = stops.length * 50;
 
   return (
     <div className="min-h-[100dvh] bg-background pb-8 text-foreground antialiased">
@@ -48,7 +58,9 @@ export function ActiveRoutePage() {
         {error && (
           <div role="alert" className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">
             {error}
-            <button type="button" className="ml-2 underline" onClick={handleCancel}>Скасувати маршрут</button>
+            <button type="button" className="ml-2 underline" onClick={handleCancel}>
+              Скасувати маршрут
+            </button>
           </div>
         )}
         <AnimatePresence mode="wait">
@@ -62,6 +74,8 @@ export function ActiveRoutePage() {
               <RouteFinishedCard
                 completedCount={routeProgress.completedIds.length}
                 skippedCount={routeProgress.skippedIds.length}
+                totalPoints={totalPoints}
+                maxPoints={maxPoints}
                 onHome={goHome}
               />
             </motion.div>
