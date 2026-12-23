@@ -17,6 +17,8 @@ env/
 .coverage
 htmlcov/
 *.db
+models/
+*.gguf
 
 # --- Node / Frontend ---
 node_modules/

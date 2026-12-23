@@ -1,10 +1,12 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 
 import auth
 import tours
-from ai import create_router
+from ai import create_router, warmup
 from database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -17,7 +19,14 @@ with engine.begin() as connection:
     if "owner_id" not in tour_columns:
         connection.execute(text("ALTER TABLE tours ADD COLUMN owner_id VARCHAR REFERENCES users(id)"))
 
-app = FastAPI(title="CityQuest API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    warmup()
+    yield
+
+
+app = FastAPI(title="CityQuest API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

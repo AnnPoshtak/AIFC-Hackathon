@@ -6,3 +6,5 @@ sqlalchemy
 google-auth 
 requests
 httpx
+llama-cpp-python 
+huggingface_hub
