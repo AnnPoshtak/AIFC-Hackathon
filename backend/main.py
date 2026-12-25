@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 
 import auth
+import reports  # <-- 1. імпорт
 import tours
 from ai import create_router, warmup
 from database import Base, engine
@@ -36,6 +37,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(tours.router)
+app.include_router(reports.router)  # <-- 2. підключення
 app.include_router(create_router())
 
 

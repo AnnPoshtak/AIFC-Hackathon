@@ -7,6 +7,11 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import {
+  AccessibilityProvider,
+  useAccessibility,
+} from './AccessibilityContext';
+import AccessibilityWidget from './AccessibilityWidget';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import HomePageRefactored from './pages/HomePageRefactored';
@@ -70,13 +75,28 @@ const AnimatedRoutes = () => {
   );
 };
 
-export function App() {
+// Внутрішня обгортка, щоб мати доступ до контексту доступності
+const AppContent = () => {
+  const { settings } = useAccessibility();
+
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.3 }}>
+    <MotionConfig
+      reducedMotion={settings.noAnim ? 'always' : 'user'}
+      transition={{ duration: settings.noAnim ? 0 : 0.3 }}
+    >
       <BrowserRouter>
         <AnimatedRoutes />
+        <AccessibilityWidget />
       </BrowserRouter>
     </MotionConfig>
+  );
+};
+
+export function App() {
+  return (
+    <AccessibilityProvider>
+      <AppContent />
+    </AccessibilityProvider>
   );
 }
 

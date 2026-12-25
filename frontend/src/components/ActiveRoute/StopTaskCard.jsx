@@ -1,6 +1,7 @@
-import { ArrowRight, Camera, Check, ImagePlus, SkipForward, Sparkles, Trash2, Bot, CircleQuestionMark } from 'lucide-react';
+import { ArrowRight, Camera, Check, ImagePlus, SkipForward, Trash2, Bot, CircleQuestionMark, Brain } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { api } from '../../api/client'; // ← перевір свій шлях до файлу з axios
 
 function SkeletonBlock({ className = '' }) {
   return (
@@ -30,7 +31,8 @@ function AiFeedbackSkeleton() {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
-          <Sparkles className="h-4 w-4 animate-pulse text-primary" /> ШІ-гід думає…
+          <Bot className="h-4 w-4 animate-pulse text-primary" />
+          <Brain className="h-4 w-4 animate-pulse text-primary" /> ШІ-гід думає…
         </span>
         <SkeletonBlock className="h-5 w-16 rounded-full" />
       </div>
@@ -119,6 +121,7 @@ export function StopTaskCard({
 }) {
   const isPhotoTask = task?.type === 'photo';
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [reportStatus, setReportStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
 
   useEffect(() => {
     if (aiResult) setIsEvaluating(false);
@@ -126,6 +129,7 @@ export function StopTaskCard({
 
   useEffect(() => {
     setIsEvaluating(false);
+    setReportStatus('idle');
   }, [task?.id]);
 
   const isBusy = isEvaluating || isSaving;
@@ -133,6 +137,26 @@ export function StopTaskCard({
   async function handleReadyClick() {
     setIsEvaluating(true);
     await onFinish(false);
+  }
+
+  async function handleReportClick() {
+    if (reportStatus === 'sending' || reportStatus === 'sent') return;
+
+    setReportStatus('sending');
+    try {
+      await api.post('/api/report-ai', {
+        task_id: task?.id,
+        task_title: task?.title,
+        task_type: task?.type,
+        user_answer: isPhotoTask ? 'Фото-відповідь' : textAnswer,
+        ai_feedback: aiResult?.feedback,
+        earned_points: aiResult?.earnedPoints,
+      });
+
+      setReportStatus('sent');
+    } catch {
+      setReportStatus('error');
+    }
   }
 
   return (
@@ -194,18 +218,39 @@ export function StopTaskCard({
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-foreground/85">{aiResult.feedback}</p>
+
+            <button
+              type="button"
+              onClick={handleReportClick}
+              disabled={reportStatus === 'sending' || reportStatus === 'sent'}
+              className="mt-3 inline-flex items-center gap-1.5 text-[11px] leading-snug text-muted underline decoration-muted/50 underline-offset-2 transition-colors hover:text-foreground disabled:no-underline disabled:opacity-70"
+            >
+              {reportStatus === 'sent' ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0 text-success" />
+                  <span className="text-success">Дякуємо! Ми перевіримо нашого гіда</span>
+                </>
+              ) : reportStatus === 'sending' ? (
+                <>
+                  <CircleQuestionMark className="h-3.5 w-3.5 shrink-0 animate-pulse" />
+                  <span>Надсилаємо повідомлення…</span>
+                </>
+              ) : reportStatus === 'error' ? (
+                <>
+                  <CircleQuestionMark className="h-3.5 w-3.5 shrink-0 text-red-500" />
+                  <span className="text-red-500">Не вдалося надіслати. Спробуй ще раз</span>
+                </>
+              ) : (
+                <>
+                  <CircleQuestionMark className="h-3.5 w-3.5 shrink-0" />
+                  <span>Щось не так? Натисни й ми перевіримо нашого гіда</span>
+                </>
+              )}
+            </button>
           </motion.div>
         ) : null}
       </AnimatePresence>
-      <button
-        type="button"
-        onClick={() => onFinish(false)}
-        disabled={isSaving}
-        className="mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] leading-snug text-muted underline decoration-muted/50 underline-offset-2 transition-colors hover:text-foreground disabled:opacity-50"
-      >
-        <CircleQuestionMark className="h-3.5 w-3.5 shrink-0" />
-        <span>Щось не так? Натисни й ми перевіримо нашого гіда</span>
-      </button>
+
       {aiResult ? (
         <motion.button
           type="button"

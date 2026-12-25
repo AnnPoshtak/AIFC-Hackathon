@@ -156,3 +156,70 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* =========================================
+   Віджет доступності (Accessibility)
+   ========================================= */
+
+/* 1. Високий контраст (чистий темний без кислотно-жовтого) */
+html.a11y-theme-dark {
+  color-scheme: dark;
+  --color-background: #0F111A;
+  --color-surface: #1A1D2B;
+  --color-foreground: #FFFFFF;
+  --color-muted: #CBD5E1;
+  --color-border: #334155;
+  --color-primary: #818CF8;
+  --color-primary-light: #A5B4FC;
+  --color-primary-soft: #1E1B4B;
+  --color-secondary: #A78BFA;
+  --color-secondary-light: #C4B5FD;
+  --color-secondary-soft: #2E1065;
+}
+
+html.a11y-theme-dark,
+html.a11y-theme-dark body {
+  background-color: #0F111A !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+html.a11y-theme-dark .bg-surface,
+html.a11y-theme-dark .bg-background,
+html.a11y-theme-dark .bg-white,
+html.a11y-theme-dark .card,
+html.a11y-theme-dark .route-card,
+html.a11y-theme-dark .feature-card,
+html.a11y-theme-dark .surface-glass {
+  background-color: #1A1D2B !important;
+  color: #FFFFFF !important;
+  border-color: #334155 !important;
+  backdrop-filter: none !important;
+}
+
+html.a11y-theme-dark a {
+  color: #93C5FD !important;
+}
+
+/* 2. Чорно-білий режим */
+html.a11y-theme-gray {
+  filter: grayscale(100%) !important;
+}
+
+/* 3. Підкреслення посилань */
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+/* 4. Повне вимкнення CSS-анімацій і плавного скролу */
+html.a11y-no-anim {
+  scroll-behavior: auto !important;
+}
+
+html.a11y-no-anim *,
+html.a11y-no-anim *::before,
+html.a11y-no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
